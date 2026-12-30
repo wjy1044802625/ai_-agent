@@ -1,0 +1,53 @@
+# prompt v1 评测  2026-12-30 13:49:55  模型: qwen-plus
+
+== 样本 1 ==
+--- 输入 ---
+2026-12-28 10:15:32 INFO [order-service] Order 10086 created successfully, amount=299.00
+--- 期望 ---
+{"timestamp": "2026-12-28 10:15:32", "level": "INFO", "service": "order-service", "message": "Order 10086 created successfully, amount=299.00", "error_type": null, "user_id": null}
+--- 模型原始返回 ---
+{"timestamp": "2026-12-28 10:15:32", "level": "INFO", "service": "order-service", "message": "Order 10086 created successfully, amount=299.00", "error_type": null, "user_id": null}
+--- 结果: ①JSON语法=True ②Schema校验=True ③字段全对=True (tokens: prompt=699, completion=72)
+
+== 样本 2 ==
+--- 输入 ---
+2026-12-28 11:02:07 WARN [payment-service] Payment retry 3/5 for order 10086, gateway took 8.2s
+--- 期望 ---
+{"timestamp": "2026-12-28 11:02:07", "level": "WARN", "service": "payment-service", "message": "Payment retry 3/5 for order 10086, gateway took 8.2s", "error_type": null, "user_id": null}
+--- 模型原始返回 ---
+{"timestamp": "2026-12-28 11:02:07", "level": "WARN", "service": "payment-service", "message": "Payment retry 3/5 for order 10086, gateway took 8.2s", "error_type": null, "user_id": null}
+--- 结果: ①JSON语法=True ②Schema校验=True ③字段全对=True (tokens: prompt=703, completion=76)
+
+== 样本 3 ==
+--- 输入 ---
+2026-12-28 11:20:45 ERROR [inventory-service] Failed to deduct stock for order 10086
+Traceback (most recent call last):
+  File "pool.py", line 42, in get_conn
+    conn = self._pool.get(timeout=5)
+TimeoutError: connection pool exhausted
+--- 期望 ---
+{"timestamp": "2026-12-28 11:20:45", "level": "ERROR", "service": "inventory-service", "message": "Failed to deduct stock for order 10086", "error_type": "TimeoutError", "user_id": null}
+--- 模型原始返回 ---
+{"timestamp": "2026-12-28 11:20:45", "level": "ERROR", "service": "inventory-service", "message": "Failed to deduct stock for order 10086", "error_type": "TimeoutError", "user_id": null}
+--- 结果: ①JSON语法=True ②Schema校验=True ③字段全对=True (tokens: prompt=734, completion=68)
+
+== 样本 4 ==
+--- 输入 ---
+2026-12-28 12:05:11 INFO [auth-service] user u_88231 login success from 10.2.3.4
+--- 期望 ---
+{"timestamp": "2026-12-28 12:05:11", "level": "INFO", "service": "auth-service", "message": "user u_88231 login success from 10.2.3.4", "error_type": null, "user_id": "u_88231"}
+--- 模型原始返回 ---
+{"timestamp": "2026-12-28 12:05:11", "level": "INFO", "service": "auth-service", "message": "user u_88231 login success from 10.2.3.4", "error_type": null, "user_id": "u_88231"}
+--- 结果: ①JSON语法=True ②Schema校验=True ③字段全对=True (tokens: prompt=701, completion=81)
+
+== 样本 5 ==
+--- 输入 ---
+ts=2026-12-28T13:44:59 level=WARN svc=notify-service msg="sms send failed, will retry in 30s" err=SMSTimeoutException user=u_10456
+--- 期望 ---
+{"timestamp": "2026-12-28T13:44:59", "level": "WARN", "service": "notify-service", "message": "sms send failed, will retry in 30s", "error_type": "SMSTimeoutException", "user_id": "u_10456"}
+--- 模型原始返回 ---
+{"timestamp": "2026-12-28T13:44:59", "level": "WARN", "service": "notify-service", "message": "sms send failed, will retry in 30s", "error_type": "SMSTimeoutException", "user_id": "u_10456"}
+--- 结果: ①JSON语法=True ②Schema校验=True ③字段全对=True (tokens: prompt=714, completion=77)
+
+== 汇总 ==
+三层统计: ①JSON语法 5/5  ②Schema校验 5/5  ③字段全对 5/5
