@@ -14,7 +14,7 @@ def reset_request_id(token) -> None:
     _request_id.reset(token)
 
 
-EXTRA_FIELDS = ("model", "latency_ms", "status", "attempt", "error_type", "wait_s")
+EXTRA_FIELDS = ("model", "latency_ms", "status", "attempt", "error_type", "wait_s", "log_length", "validation_errors")
 
 
 class JsonFormatter(logging.Formatter):

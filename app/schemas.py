@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class LogEntry(BaseModel):
@@ -14,6 +14,16 @@ class LogEntry(BaseModel):
     message: str
     error_type: str | None = None
     user_id: str | None = None
+
+
+class ExtractRequest(BaseModel):
+    log: str = Field(min_length=1, max_length=8000)
+
+
+class ExtractResponse(BaseModel):
+    entry: LogEntry
+    model: str
+    latency_ms: int
 
 
 def parse_log(raw: str) -> LogEntry:

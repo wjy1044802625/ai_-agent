@@ -10,8 +10,10 @@ from openai import APITimeoutError
 from pydantic import BaseModel, Field
 
 from app.config import Settings
+from app.extract import ExtractionError, extract_log
 from app.llm import build_client, chat_complete, stream_chat
 from app.logging import reset_request_id, set_request_id, setup_logging
+from app.schemas import ExtractRequest, ExtractResponse
 
 settings = Settings()
 setup_logging()
@@ -85,6 +87,44 @@ def chat(req: ChatRequest):
         extra={"model": req.model, "latency_ms": latency_ms, "status": 200},
     )
     return ChatResponse(reply=reply, model=req.model, latency_ms=latency_ms)
+
+
+@app.post("/extract", response_model=ExtractResponse)
+def extract(req: ExtractRequest):
+    t0 = time.perf_counter()
+    try:
+        entry = extract_log(
+            req.log, client=app.state.client, model=settings.llm_model, max_attempts=settings.max_retries,
+        )
+    except ExtractionError as err:
+        logger.warning(
+            "extract model output invalid",
+            extra={
+                "status": 502,
+                "error_type": "ExtractionError",
+                "log_length": len(req.log),
+                "validation_errors": [f"{e['loc']}: {e['type']}" for e in err.errors],
+            },
+        )
+        raise HTTPException(status_code=502, detail="model output invalid")
+    except APITimeoutError as err:
+        logger.warning(
+            "extract upstream timeout",
+            extra={"status": 504, "error_type": type(err).__name__, "log_length": len(req.log)},
+        )
+        raise HTTPException(status_code=504, detail="upstream timeout")
+    except Exception as err:
+        logger.warning(
+            "extract upstream error",
+            extra={"status": 502, "error_type": type(err).__name__, "log_length": len(req.log)},
+        )
+        raise HTTPException(status_code=502, detail="upstream error")
+    latency_ms = round((time.perf_counter() - t0) * 1000)
+    logger.info(
+        "extract completed",
+        extra={"model": settings.llm_model, "latency_ms": latency_ms, "status": 200, "log_length": len(req.log)},
+    )
+    return ExtractResponse(entry=entry, model=settings.llm_model, latency_ms=latency_ms)
 
 
 @app.post("/chat/stream")

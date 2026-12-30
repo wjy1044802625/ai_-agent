@@ -1,0 +1,20 @@
+# /extract 真实调用验证  2026-12-30 15:11:41
+
+== 接口真实调用 ==
+状态码: 200  X-Request-ID: 6c8e48dc
+响应: {"entry": {"timestamp": "2026-12-30 09:41:22", "level": "ERROR", "service": "travel-api", "message": "Failed to load itinerary for user u_30217: DatabaseError", "error_type": "TimeoutError", "user_id": "u_30217"}, "model": "qwen-plus", "latency_ms": 2868}
+
+== 5 条样本走 service 层 extract_log ==
+样本 1: 合法=True 字段全对=True
+  输出: {"timestamp": "2026-12-28 10:15:32", "level": "INFO", "service": "order-service", "message": "Order 10086 created successfully, amount=299.00", "error_type": null, "user_id": null}
+样本 2: 合法=True 字段全对=True
+  输出: {"timestamp": "2026-12-28 11:02:07", "level": "WARN", "service": "payment-service", "message": "Payment retry 3/5 for order 10086, gateway took 8.2s", "error_type": null, "user_id": null}
+样本 3: 合法=True 字段全对=True
+  输出: {"timestamp": "2026-12-28 11:20:45", "level": "ERROR", "service": "inventory-service", "message": "Failed to deduct stock for order 10086", "error_type": "TimeoutError", "user_id": null}
+样本 4: 合法=True 字段全对=True
+  输出: {"timestamp": "2026-12-28 12:05:11", "level": "INFO", "service": "auth-service", "message": "user u_88231 login success from 10.2.3.4", "error_type": null, "user_id": "u_88231"}
+样本 5: 合法=True 字段全对=True
+  输出: {"timestamp": "2026-12-28T13:44:59", "level": "WARN", "service": "notify-service", "message": "sms send failed, will retry in 30s", "error_type": "SMSTimeoutException", "user_id": "u_10456"}
+
+== 汇总 ==
+合法 5/5  字段全对 5/5
